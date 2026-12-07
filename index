@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All-in-One E-Commerce Reconciliation &amp; Deep Analytics Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Master Navigation -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-lg">₹</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold leading-tight">E-Commerce Reconciliation &amp; Deep Analytics</h1>
+          <p class="text-xs text-slate-300">Amazon · Flipkart · Meesho — Unified Profit, Leakage &amp; SKU Hub</p>
+        </div>
+      </div>
+
+      <!-- Top-Level Marketplace Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-800 p-1 rounded-xl" id="masterTabs">
+        <button data-mp="amazon" type="button" class="mp-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 transition">
+          Amazon
+        </button>
+        <button data-mp="flipkart" type="button" class="mp-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          Flipkart
+        </button>
+        <button data-mp="meesho" type="button" class="mp-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          Meesho
+        </button>
+        <button data-mp="combined" type="button" class="mp-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          All 3 Combined
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="globalToast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 shadow-lg border border-slate-700 text-sm"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+    <!-- ==================== 1. AMAZON PANEL ==================== -->
+    <section id="mp-amazon" class="mp-panel space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold uppercase">Amazon India</span>
+          <p id="amz-badge" class="text-xs text-slate-500 mt-1">Sample Loaded: Jun–Nov 2026 (16,125 Orders)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="amz-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition">
+            <i data-lucide="upload" class="w-4 h-4"></i><span>Upload Amazon CSV / Excel</span>
+          </label>
+          <input id="amz-file" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
+          <button id="amz-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+            <i data-lucide="download" class="w-4 h-4"></i><span>Export Excel</span>
+          </button>
+          <button id="amz-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Sample</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">GROSS GMV</p>
+          <p id="amz-kpiGmv" class="mt-1.5 text-2xl font-bold tabular-nums">₹0</p>
+          <p id="amz-kpiOrders" class="mt-1 text-xs text-slate-500 tabular-nums">0 Orders</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">NET PAYOUT (BANK)</p>
+          <p id="amz-kpiPayout" class="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">₹0</p>
+          <p id="amz-kpiPayoutPct" class="mt-1 text-xs text-slate-500 tabular-nums">0%</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">RETURNS &amp; RATE</p>
+          <p id="amz-kpiReturns" class="mt-1.5 text-2xl font-bold text-rose-600 tabular-nums">₹0</p>
+          <p id="amz-kpiRetRate" class="mt-1 text-xs text-slate-500 tabular-nums">0%</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">EASY SHIP &amp; DEFERRED</p>
+          <p id="amz-kpiEasyShip" class="mt-1.5 text-2xl font-bold text-amber-600 tabular-nums">0%</p>
+          <p id="amz-kpiDeferred" class="mt-1 text-xs text-slate-500 tabular-nums">Deferred: ₹0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        <button data-sub="amz-monthly" type="button" class="amz-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white">Monthly Report &amp; Charts</button>
+        <button data-sub="amz-deep" type="button" class="amz-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">Deep Analytics</button>
+        <button data-sub="amz-sku" type="button" class="amz-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">SKU Profit Calculator</button>
+        <button data-sub="amz-pay" type="button" class="amz-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">COD vs Prepaid</button>
+      </div>
+
+      <div id="amz-monthly" class="amz-sub-panel space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-2">Monthly Gross GMV, Returns &amp; Net Payout</h3>
+            <div class="relative h-72"><canvas id="amz-chartMonthly"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-2">Where Gross GMV Goes</h3>
+            <div class="relative h-72"><canvas id="amz-chartPie"></canvas></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-3 py-2.5">Month</th><th class="px-3 py-2.5 text-right">Orders</th><th class="px-3 py-2.5 text-right">Units</th>
+                <th class="px-3 py-2.5 text-right">Gross GMV</th><th class="px-3 py-2.5 text-right">GMV MoM</th><th class="px-3 py-2.5 text-right">Returns</th>
+                <th class="px-3 py-2.5 text-right">Return %</th><th class="px-3 py-2.5 text-right">Easy Ship</th><th class="px-3 py-2.5 text-right">Net Payout</th>
+                <th class="px-3 py-2.5 text-right">Payout %</th><th class="px-3 py-2.5 text-right">Deferred</th>
+              </tr>
+            </thead>
+            <tbody id="amz-mBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tfoot id="amz-mFoot" class="bg-slate-50 font-bold border-t-2 border-slate-200 tabular-nums"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Amazon Deep Analytics -->
+      <div id="amz-deep" class="amz-sub-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-1">ASP (Avg Selling Price) vs Easy Ship % Trap</h3>
+            <p class="text-xs text-slate-500 mb-3">Jaise-jaise ASP girta hai, fixed/weight Easy Ship % margin khaata hai.</p>
+            <div class="relative h-72"><canvas id="amz-chartAsp"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-1">GMV Leakage &amp; Fee Waterfall</h3>
+            <p class="text-xs text-slate-500 mb-3">Gross GMV se Net Payout tak har rupee ka hisaab.</p>
+            <div id="amz-waterfall" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-emerald-800 mb-2">Top 5 High-Payout Winners</h3>
+            <div id="amz-topWinners" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-rose-700 mb-2">Top 5 High-Risk / Low-Payout SKUs</h3>
+            <div id="amz-riskSkus" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="amz-sku" class="amz-sub-panel hidden space-y-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 flex-1">
+            <input id="amz-search" type="text" placeholder="Search SKU / ASIN / Title..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 min-w-[200px] flex-1" />
+            <select id="amz-actionFilter" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="ALL">All Actions</option>
+              <option value="Scale Ads (High Margin)">Scale Ads (High Margin)</option>
+              <option value="Maintain & Monitor">Maintain &amp; Monitor</option>
+              <option value="Fix Quality / Reduce Returns">Fix Quality / Reduce Returns</option>
+              <option value="Bundle / Optimize Shipping">Bundle / Optimize Shipping</option>
+              <option value="Discontinue / Hike Price">Discontinue / Hike Price</option>
+            </select>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 flex items-center gap-3">
+            <div><span class="text-[10px] text-emerald-700 font-semibold block">PORTFOLIO NET PROFIT</span><span id="amz-totProfit" class="text-sm font-bold text-emerald-900 tabular-nums">₹0</span></div>
+            <button id="amz-clearCost" type="button" class="text-xs text-emerald-800 hover:underline">Clear</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto max-h-[550px]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 font-semibold sticky top-0">
+              <tr>
+                <th class="px-3 py-2">SKU / Product</th><th class="px-3 py-2 text-right">Units</th><th class="px-3 py-2 text-right">Return %</th>
+                <th class="px-3 py-2 text-right">Gross GMV</th><th class="px-3 py-2 text-right">Net Payout</th><th class="px-3 py-2 text-right">Payout/Unit</th>
+                <th class="px-3 py-2 text-right bg-blue-50 text-blue-900">COGS (₹)</th><th class="px-3 py-2 text-right bg-blue-50 text-blue-900">Pkg+Ads (₹)</th>
+                <th class="px-3 py-2 text-right">Net Profit/Unit</th><th class="px-3 py-2 text-right">Total Profit</th><th class="px-3 py-2">Action</th>
+              </tr>
+            </thead>
+            <tbody id="amz-skuBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="amz-pay" class="amz-sub-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== 2. FLIPKART PANEL ==================== -->
+    <section id="mp-flipkart" class="mp-panel hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold uppercase">Flipkart</span>
+          <p id="fk-badge" class="text-xs text-slate-500 mt-1">Sample Loaded: Oct 2026 (5,133 Orders · 5,307 Units)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="fk-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs transition">
+            <i data-lucide="upload" class="w-4 h-4"></i><span>Upload Flipkart Excel / CSV</span>
+          </label>
+          <input id="fk-file" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button id="fk-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+            <i data-lucide="download" class="w-4 h-4"></i><span>Export Excel</span>
+          </button>
+          <button id="fk-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Sample</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">ORDER ITEM VALUE (GMV)</p>
+          <p id="fk-kpiGmv" class="mt-1.5 text-2xl font-bold tabular-nums">₹0</p>
+          <p id="fk-kpiUnits" class="mt-1 text-xs text-slate-500 tabular-nums">0 Gross · 0 Net</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">BANK SETTLEMENT</p>
+          <p id="fk-kpiSettle" class="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">₹0</p>
+          <p id="fk-kpiSettledPend" class="mt-1 text-xs text-slate-500 tabular-nums">Settled: ₹0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">RTO + RVP + CANCELLED</p>
+          <p id="fk-kpiLoss" class="mt-1.5 text-2xl font-bold text-rose-600 tabular-nums">0 Units</p>
+          <p id="fk-kpiLossBreak" class="mt-1 text-xs text-slate-500 tabular-nums">RTO: 0 · RVP: 0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">EXPENSES &amp; REV. SHIPPING</p>
+          <p id="fk-kpiExp" class="mt-1.5 text-2xl font-bold text-amber-600 tabular-nums">₹0</p>
+          <p id="fk-kpiRevShip" class="mt-1 text-xs text-slate-500 tabular-nums">Rev. Ship: ₹0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        <button data-sub="fk-monthly" type="button" class="fk-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-900 text-white">Monthly Report &amp; Charts</button>
+        <button data-sub="fk-deep" type="button" class="fk-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">Deep Analytics</button>
+        <button data-sub="fk-sku" type="button" class="fk-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">SKU Profit Calculator</button>
+        <button data-sub="fk-pay" type="button" class="fk-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">Payment Mode</button>
+      </div>
+
+      <div id="fk-monthly" class="fk-sub-panel space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-2">Monthly GMV, Accounted Sales &amp; Bank Settlement</h3>
+            <div class="relative h-72"><canvas id="fk-chartMonthly"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-2">Unit Outcome Breakup</h3>
+            <div class="relative h-72"><canvas id="fk-chartPie"></canvas></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-3 py-2.5">Month</th><th class="px-3 py-2.5 text-right">Gross</th><th class="px-3 py-2.5 text-right">Net Units</th>
+                <th class="px-3 py-2.5 text-right">RTO/RVP/Canc</th><th class="px-3 py-2.5 text-right">Item Value</th><th class="px-3 py-2.5 text-right">Accounted Sales</th>
+                <th class="px-3 py-2.5 text-right">Expenses</th><th class="px-3 py-2.5 text-right">Rev. Ship</th><th class="px-3 py-2.5 text-right">Bank Settlement</th>
+                <th class="px-3 py-2.5 text-right">Settle %</th><th class="px-3 py-2.5 text-right">Pending</th>
+              </tr>
+            </thead>
+            <tbody id="fk-mBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Flipkart Deep Analytics -->
+      <div id="fk-deep" class="fk-sub-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-1">Flipkart Expense Breakdown (Where Fees Go)</h3>
+            <p class="text-xs text-slate-500 mb-3">Reverse Shipping, Fixed Fee, Commission aur Input Tax Credits.</p>
+            <div class="relative h-72"><canvas id="fk-chartExp"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-sm font-semibold mb-2">Fulfillment Type: FBF vs NON_FBF</h3>
+              <div id="fk-fulfillCards" class="grid grid-cols-2 gap-3 text-xs"></div>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold mb-2">Fee &amp; Tax Credit Summary</h3>
+              <div id="fk-feeList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-emerald-800 mb-2">Top 5 Settlement Winners</h3>
+            <div id="fk-topWinners" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-rose-700 mb-2">High-Return / High-Cancellation Risk SKUs</h3>
+            <div id="fk-riskSkus" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fk-sku" class="fk-sub-panel hidden space-y-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 flex-1">
+            <input id="fk-search" type="text" placeholder="Search Flipkart SKU Name..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 min-w-[200px] flex-1" />
+            <select id="fk-actionFilter" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="ALL">All Actions</option>
+              <option value="Scale Ads (High Margin)">Scale Ads (High Margin)</option>
+              <option value="Maintain & Monitor">Maintain &amp; Monitor</option>
+              <option value="Fix RTO / RVP Returns">Fix RTO / RVP Returns</option>
+              <option value="Check High Cancellations">Check High Cancellations</option>
+              <option value="Discontinue / Hike Price">Discontinue / Hike Price</option>
+            </select>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 flex items-center gap-3">
+            <div><span class="text-[10px] text-emerald-700 font-semibold block">PORTFOLIO NET PROFIT</span><span id="fk-totProfit" class="text-sm font-bold text-emerald-900 tabular-nums">₹0</span></div>
+            <button id="fk-clearCost" type="button" class="text-xs text-emerald-800 hover:underline">Clear</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto max-h-[550px]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 font-semibold sticky top-0">
+              <tr>
+                <th class="px-3 py-2">SKU Name</th><th class="px-3 py-2 text-right">Gross</th><th class="px-3 py-2 text-right">Net Units</th>
+                <th class="px-3 py-2 text-right">RTO+RVP %</th><th class="px-3 py-2 text-right">Item Value</th><th class="px-3 py-2 text-right">Bank Settle</th>
+                <th class="px-3 py-2 text-right">Settle/Net Unit</th><th class="px-3 py-2 text-right bg-blue-50 text-blue-900">COGS (₹)</th>
+                <th class="px-3 py-2 text-right bg-blue-50 text-blue-900">Pkg+Ads (₹)</th><th class="px-3 py-2 text-right">Net Profit/Unit</th>
+                <th class="px-3 py-2 text-right">Total Profit</th><th class="px-3 py-2">Action</th>
+              </tr>
+            </thead>
+            <tbody id="fk-skuBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="fk-pay" class="fk-sub-panel hidden grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 3. MEESHO PANEL ==================== -->
+    <section id="mp-meesho" class="mp-panel hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[11px] font-bold uppercase">Meesho</span>
+          <p id="msh-badge" class="text-xs text-slate-500 mt-1">Sample Loaded: Oct 2026 (7,366 Sub-orders · 109 SKUs)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="msh-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-pink-600 hover:bg-pink-500 text-white font-semibold text-xs transition">
+            <i data-lucide="upload" class="w-4 h-4"></i><span>Upload Meesho CSV / Excel</span>
+          </label>
+          <input id="msh-file" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
+          <button id="msh-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+            <i data-lucide="download" class="w-4 h-4"></i><span>Export Excel</span>
+          </button>
+          <button id="msh-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Sample</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">TOTAL ORDER VALUE</p>
+          <p id="msh-kpiVal" class="mt-1.5 text-2xl font-bold tabular-nums">₹0</p>
+          <p id="msh-kpiOrders" class="mt-1 text-xs text-slate-500 tabular-nums">0 Sub-orders</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">NET PAYOUT VALUE</p>
+          <p id="msh-kpiPayout" class="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">₹0</p>
+          <p id="msh-kpiPayoutPct" class="mt-1 text-xs text-slate-500 tabular-nums">0%</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">DELIVERED RATE</p>
+          <p id="msh-kpiDelivRate" class="mt-1.5 text-2xl font-bold text-fuchsia-800 tabular-nums">0%</p>
+          <p id="msh-kpiDelivVal" class="mt-1 text-xs text-slate-500 tabular-nums">Delivered: ₹0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">RTO + RETURN + CANCELLED</p>
+          <p id="msh-kpiLoss" class="mt-1.5 text-2xl font-bold text-rose-600 tabular-nums">0 Orders</p>
+          <p id="msh-kpiLossBreak" class="mt-1 text-xs text-slate-500 tabular-nums">RTO: 0 · Ret: 0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        <button data-sub="msh-monthly" type="button" class="msh-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-fuchsia-950 text-white">Monthly Report &amp; Charts</button>
+        <button data-sub="msh-deep" type="button" class="msh-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">Deep Analytics</button>
+        <button data-sub="msh-sku" type="button" class="msh-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">SKU Profit Calculator</button>
+        <button data-sub="msh-orders" type="button" class="msh-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200">Order-Level Value</button>
+      </div>
+
+      <div id="msh-monthly" class="msh-sub-panel space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-2">Monthly Order Value vs Delivered Value vs Net Payout</h3>
+            <div class="relative h-72"><canvas id="msh-chartMonthly"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-2">Order Status Breakup</h3>
+            <div class="relative h-72"><canvas id="msh-chartPie"></canvas></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-3 py-2.5">Month</th><th class="px-3 py-2.5 text-right">Sub-orders</th><th class="px-3 py-2.5 text-right">Delivered</th>
+                <th class="px-3 py-2.5 text-right">RTO/Ret/Canc</th><th class="px-3 py-2.5 text-right">Order Value</th><th class="px-3 py-2.5 text-right">Delivered Value</th>
+                <th class="px-3 py-2.5 text-right">Return Penalty</th><th class="px-3 py-2.5 text-right">Net Payout</th><th class="px-3 py-2.5 text-right">Payout %</th>
+              </tr>
+            </thead>
+            <tbody id="msh-mBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Meesho Deep Analytics -->
+      <div id="msh-deep" class="msh-sub-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-1">Price-Band Performance (Ticket Size Sweet Spot)</h3>
+            <p class="text-xs text-slate-500 mb-3">Kaunse price range mein sabse zyada Delivered % aur Payout % mil raha hai.</p>
+            <div class="relative h-72"><canvas id="msh-chartBand"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold mb-1">Order-Value Leakage Funnel</h3>
+            <p class="text-xs text-slate-500 mb-3">Total Order Value se Net Payout tak loss breakdown.</p>
+            <div id="msh-funnel" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-emerald-800 mb-2">Top 5 Payout Winners</h3>
+            <div id="msh-topWinners" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-rose-700 mb-2">Low-Payout / High-RTO Risk SKUs</h3>
+            <div id="msh-riskSkus" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="msh-sku" class="msh-sub-panel hidden space-y-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 flex-1">
+            <input id="msh-search" type="text" placeholder="Search Meesho SKU ID..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 min-w-[200px] flex-1" />
+            <select id="msh-actionFilter" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="ALL">All Actions</option>
+              <option value="Scale Ads (High Margin)">Scale Ads (High Margin)</option>
+              <option value="Maintain & Monitor">Maintain &amp; Monitor</option>
+              <option value="Fix RTO / Returns">Fix RTO / Returns</option>
+              <option value="Low Payout / Reprice">Low Payout / Reprice</option>
+            </select>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 flex items-center gap-3">
+            <div><span class="text-[10px] text-emerald-700 font-semibold block">PORTFOLIO NET PROFIT</span><span id="msh-totProfit" class="text-sm font-bold text-emerald-900 tabular-nums">₹0</span></div>
+            <button id="msh-clearCost" type="button" class="text-xs text-emerald-800 hover:underline">Clear</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto max-h-[550px]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 font-semibold sticky top-0">
+              <tr>
+                <th class="px-3 py-2">SKU ID</th><th class="px-3 py-2 text-right">Orders</th><th class="px-3 py-2 text-right">Delivered</th>
+                <th class="px-3 py-2 text-right">RTO+Ret %</th><th class="px-3 py-2 text-right">Order Value</th><th class="px-3 py-2 text-right">Payout Value</th>
+                <th class="px-3 py-2 text-right">Payout/Deliv</th><th class="px-3 py-2 text-right bg-blue-50 text-blue-900">COGS (₹)</th>
+                <th class="px-3 py-2 text-right bg-blue-50 text-blue-900">Pkg+Ads (₹)</th><th class="px-3 py-2 text-right">Net Profit/Unit</th>
+                <th class="px-3 py-2 text-right">Total Profit</th><th class="px-3 py-2">Action</th>
+              </tr>
+            </thead>
+            <tbody id="msh-skuBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="msh-orders" class="msh-sub-panel hidden space-y-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2 flex-1">
+            <input id="msh-ordSearch" type="text" placeholder="Search Sub orderId or SKU ID..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 min-w-[200px] flex-1" />
+            <select id="msh-ordStatus" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="ALL">All Statuses</option>
+              <option value="Delivered">Delivered</option><option value="RTO">RTO</option><option value="Returned">Returned</option><option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="msh-ordPageInfo" class="font-semibold">Page 1</span>
+            <button id="msh-prevOrd" type="button" class="px-2.5 py-1 rounded border border-slate-300 bg-white">Prev</button>
+            <button id="msh-nextOrd" type="button" class="px-2.5 py-1 rounded border border-slate-300 bg-white">Next</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto max-h-[550px]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 font-semibold sticky top-0">
+              <tr>
+                <th class="px-3 py-2">Sub orderId</th><th class="px-3 py-2">Order Date</th><th class="px-3 py-2">SKU ID</th>
+                <th class="px-3 py-2 text-right">Qty</th><th class="px-3 py-2 text-right">Order Value</th><th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2 text-right">Payout Value</th><th class="px-3 py-2 text-right">Payout %</th><th class="px-3 py-2">Payout Status</th>
+              </tr>
+            </thead>
+            <tbody id="msh-ordBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ALL 3 COMBINED PANEL ==================== -->
+    <section id="mp-combined" class="mp-panel hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-800">All 3 Marketplaces Executive Summary</h2>
+          <p class="text-xs text-slate-500">Amazon + Flipkart + Meesho combined GMV, Net Payout &amp; Master Excel Export</p>
+        </div>
+        <button id="cmb-exportAll" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+          <i data-lucide="download" class="w-4 h-4"></i><span>Export Master Excel (All 3)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">COMBINED GROSS GMV</p>
+          <p id="cmb-gmv" class="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">₹0</p>
+          <p class="mt-1 text-xs text-slate-500">Amazon + Flipkart + Meesho</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">COMBINED NET PAYOUT</p>
+          <p id="cmb-payout" class="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">₹0</p>
+          <p id="cmb-payoutPct" class="mt-1 text-xs text-slate-500 tabular-nums">0% of Combined GMV</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">COMBINED ORDERS / SUB-ORDERS</p>
+          <p id="cmb-orders" class="mt-1.5 text-2xl font-bold text-indigo-700 tabular-nums">0</p>
+          <p class="mt-1 text-xs text-slate-500">Across loaded reports</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <h3 class="text-sm font-semibold mb-3">Marketplace Comparison (GMV vs Net Payout)</h3>
+        <div class="relative h-72"><canvas id="cmb-chart"></canvas></div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-100 text-slate-700 font-semibold">
+            <tr>
+              <th class="px-4 py-2.5">Marketplace</th>
+              <th class="px-4 py-2.5 text-right">Orders / Sub-orders</th>
+              <th class="px-4 py-2.5 text-right">Gross GMV / Order Value</th>
+              <th class="px-4 py-2.5 text-right">Net Payout / Settlement</th>
+              <th class="px-4 py-2.5 text-right">Payout % of GMV</th>
+            </tr>
+          </thead>
+          <tbody id="cmb-body" class="divide-y divide-slate-100 tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fmtINR = (v, d = 0) => {
+      const n = Number(v) || 0;
+      return (n < 0 ? '-₹' : '₹') + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+    };
+    const fmtNum = v => (Number(v) || 0).toLocaleString('en-IN');
+    const parseNum = v => {
+      if (typeof v === 'number') return isNaN(v) ? 0 : v;
+      if (v === null || v === undefined || v === '') return 0;
+      const n = parseFloat(String(v).replace(/,/g, '').replace(/₹/g, '').trim());
+      return isNaN(n) ? 0 : n;
+    };
+    const parseMonth = raw => {
+      if (!raw) return 'Unknown';
+      if (typeof raw === 'number') {
+        const d = new Date(Math.round((raw - 25569) * 86400 * 1000));
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 7);
+      }
+      const s = String(raw).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})/);
+      if (iso) return `${iso[1]}-${iso[2]}`;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+      const m = s.match(/(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/);
+      if (m) {
+        const mm = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' }[m[2].toLowerCase()];
+        if (mm) return `${m[3]}-${mm}`;
+      }
+      return 'Unknown';
+    };
+    const showToast = msg => {
+      const el = document.getElementById('globalToast');
+      el.textContent = msg; el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3800);
+    };
+    const badgeCls = a => {
+      if (a.includes('Scale Ads')) return 'bg-emerald-100 text-emerald-800';
+      if (a.includes('Fix')) return 'bg-amber-100 text-amber-800';
+      if (a.includes('Discontinue') || a.includes('Low Payout')) return 'bg-rose-100 text-rose-800';
+      if (a.includes('Bundle') || a.includes('Check')) return 'bg-purple-100 text-purple-800';
+      return 'bg-slate-100 text-slate-700';
+    };
+    const renderBarRow = (label, val, pct, colorCls) => `
+      <div>
+        <div class="flex justify-between mb-1"><span class="font-medium text-slate-700">${label}</span><span class="font-semibold tabular-nums">${fmtINR(val)} (${pct.toFixed(1)}%)</span></div>
+        <div class="w-full bg-slate-100 rounded-full h-2"><div class="${colorCls} h-2 rounded-full" style="width:${Math.min(100, Math.max(2, Math.abs(pct)))}%"></div></div>
+      </div>`;
+
+    // ==================== 1. AMAZON ====================
+    const AMZ_SAMPLE = {
+      badge: 'Sample Loaded: Jun–Nov 2026 (16,125 Orders)',
+      monthly: [
+        { month: '2026-06', orders: 819, rows: 902, units: 918, returns: 221, grossGmv: 534677.89, returnAmt: -157570.04, promoNet: -25760.12, easyShip: -84707.48, fba: -7205.08, comm: -42899.80, taxOther: -3539.69, netPayout: 212995.68, deferred: 0 },
+        { month: '2026-07', orders: 1514, rows: 1705, units: 1741, returns: 245, grossGmv: 663060.48, returnAmt: -135967.25, promoNet: -30806.62, easyShip: -93286.08, fba: -51484.58, comm: -43241.55, taxOther: -12938.65, netPayout: 295335.75, deferred: 0 },
+        { month: '2026-08', orders: 2185, rows: 2325, units: 2411, returns: 470, grossGmv: 806492.97, returnAmt: -196457.21, promoNet: -26301.74, easyShip: -137305.98, fba: -33522.78, comm: -40161.00, taxOther: -11378.12, netPayout: 361366.14, deferred: 0 },
+        { month: '2026-09', orders: 2079, rows: 2177, units: 2289, returns: 478, grossGmv: 809906.89, returnAmt: -215072.96, promoNet: -22612.75, easyShip: -140263.06, fba: -42192.08, comm: -62069.37, taxOther: -8570.07, netPayout: 319126.60, deferred: 0 },
+        { month: '2026-10', orders: 4841, rows: 4934, units: 5502, returns: 860, grossGmv: 1537776.14, returnAmt: -330866.20, promoNet: -25062.91, easyShip: -374844.70, fba: -75357.16, comm: -70012.78, taxOther: -17634.91, netPayout: 643997.48, deferred: -0.19 },
+        { month: '2026-11', orders: 4687, rows: 4722, units: 5186, returns: 623, grossGmv: 1398088.49, returnAmt: -261763.75, promoNet: -14018.64, easyShip: -455307.72, fba: -45938.58, comm: -55248.96, taxOther: -14195.00, netPayout: 551615.84, deferred: 235199.66 }
+      ],
+      payModes: [
+        { mode: 'Prepaid / Electronic', rows: 10330, returns: 1475, grossGmv: 3500110.24, netPayout: 1512288.95 },
+        { mode: 'Cash On Delivery (COD)', rows: 6435, returns: 1422, grossGmv: 2249892.62, netPayout: 872148.54 }
+      ],
+      skus: [
+        { sku: 'FBA_tawaStraight', asin: 'B0H2HZDJGT', title: 'DOZY Iron Tawa | Naturally Nonstick', units: 4212, rows: 4212, returns: 859, grossGmv: 1126016.76, netPayout: 466283.64 },
+        { sku: '8N-YHX6-OQAA', asin: 'B0DYJH3MDB', title: 'Dozy Premium Erasable Crayons for Kids', units: 1197, rows: 1197, returns: 63, grossGmv: 372979.29, netPayout: 200294.27 },
+        { sku: 'FBA_iron24', asin: 'B0H2HSQ38K', title: 'DOZY Non-Stick Tawa Black', units: 991, rows: 991, returns: 205, grossGmv: 285528.00, netPayout: 117077.55 },
+        { sku: '12kachuaaa', asin: 'B0H8S3LDTZ', title: 'DOZY Erasable Crayons Set of 12 Colors', units: 1445, rows: 1445, returns: 67, grossGmv: 266845.16, netPayout: 153560.21 },
+        { sku: '25+29_tadka_1', asin: 'B0HJLWVS6B', title: 'DOZY Iron Kadhai & Tadka Pan Combo', units: 779, rows: 779, returns: 98, grossGmv: 221415.38, netPayout: 70557.86 },
+        { sku: 'combo_bartan+2+6+24+25+21', asin: 'B0GZK9HNBB', title: 'Non-Stick Cookware Set of 5', units: 201, rows: 201, returns: 85, grossGmv: 204816.86, netPayout: 58058.51 },
+        { sku: 'LN-ZXC6-HVI0', asin: 'B0FV37DXHB', title: 'DOZY 12cm Iron Tadka Pan/Fry Pan', units: 274, rows: 274, returns: 36, grossGmv: 42356.10, netPayout: 452.99 }
+      ]
+    };
+
+    const AMZ = { badge: AMZ_SAMPLE.badge, monthly: JSON.parse(JSON.stringify(AMZ_SAMPLE.monthly)), payModes: JSON.parse(JSON.stringify(AMZ_SAMPLE.payModes)), skus: [], costs: {}, charts: {} };
+    try { AMZ.costs = JSON.parse(localStorage.getItem('amz_sku_costs_v1') || '{}'); } catch (e) {}
+
+    function prepAmzSkus(raw) {
+      return raw.map(s => {
+        const retPct = s.rows > 0 ? (s.returns / s.rows) * 100 : 0;
+        const payPct = s.grossGmv > 0 ? (s.netPayout / s.grossGmv) * 100 : 0;
+        const avgPay = s.units > 0 ? s.netPayout / s.units : 0;
+        let action = 'Maintain & Monitor';
+        if (payPct < 15 || s.netPayout < 0) action = 'Discontinue / Hike Price';
+        else if (retPct >= 25) action = 'Fix Quality / Reduce Returns';
+        else if (payPct >= 50 && retPct < 10) action = 'Scale Ads (High Margin)';
+        else if (payPct < 35) action = 'Bundle / Optimize Shipping';
+        return { ...s, retPct, payPct, avgPay, action };
+      });
+    }
+
+    function renderAmz() {
+      document.getElementById('amz-badge').textContent = AMZ.badge;
+      const tot = AMZ.monthly.reduce((a, m) => {
+        a.orders += m.orders; a.rows += m.rows; a.units += m.units; a.returns += m.returns;
+        a.gmv += m.grossGmv; a.retAmt += m.returnAmt; a.promo += (m.promoNet || 0); a.es += m.easyShip; a.fba += (m.fba || 0); a.comm += (m.comm || 0); a.tax += (m.taxOther || 0); a.pay += m.netPayout; a.def += m.deferred;
+        return a;
+      }, { orders: 0, rows: 0, units: 0, returns: 0, gmv: 0, retAmt: 0, promo: 0, es: 0, fba: 0, comm: 0, tax: 0, pay: 0, def: 0 });
+
+      document.getElementById('amz-kpiGmv').textContent = fmtINR(tot.gmv);
+      document.getElementById('amz-kpiOrders').textContent = `${fmtNum(tot.orders)} Orders · ${fmtNum(tot.units)} Units`;
+      document.getElementById('amz-kpiPayout').textContent = fmtINR(tot.pay);
+      document.getElementById('amz-kpiPayoutPct').textContent = `${(tot.gmv > 0 ? tot.pay / tot.gmv * 100 : 0).toFixed(1)}% of Gross GMV`;
+      document.getElementById('amz-kpiReturns').textContent = fmtINR(Math.abs(tot.retAmt));
+      document.getElementById('amz-kpiRetRate').textContent = `${fmtNum(tot.returns)} returns (${(tot.rows > 0 ? tot.returns / tot.rows * 100 : 0).toFixed(1)}%)`;
+      document.getElementById('amz-kpiEasyShip').textContent = `${(tot.gmv > 0 ? Math.abs(tot.es) / tot.gmv * 100 : 0).toFixed(1)}% of GMV`;
+      document.getElementById('amz-kpiDeferred').textContent = `Easy Ship: ${fmtINR(Math.abs(tot.es))} · Deferred: ${fmtINR(tot.def)}`;
+
+      document.getElementById('amz-mBody').innerHTML = AMZ.monthly.map((m, i) => {
+        let mom = '<span class="text-slate-400">—</span>';
+        if (i > 0 && AMZ.monthly[i - 1].grossGmv > 0) {
+          const p = (m.grossGmv - AMZ.monthly[i - 1].grossGmv) / AMZ.monthly[i - 1].grossGmv * 100;
+          mom = `<span class="${p >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-semibold">${p >= 0 ? '+' : ''}${p.toFixed(1)}%</span>`;
+        }
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-semibold">${m.month}</td><td class="px-3 py-2 text-right">${fmtNum(m.orders)}</td><td class="px-3 py-2 text-right">${fmtNum(m.units)}</td>
+          <td class="px-3 py-2 text-right font-medium">${fmtINR(m.grossGmv)}</td><td class="px-3 py-2 text-right">${mom}</td>
+          <td class="px-3 py-2 text-right text-rose-600">${fmtINR(m.returnAmt)}</td><td class="px-3 py-2 text-right">${(m.rows > 0 ? m.returns / m.rows * 100 : 0).toFixed(1)}%</td>
+          <td class="px-3 py-2 text-right text-amber-700">${fmtINR(m.easyShip)}</td><td class="px-3 py-2 text-right font-semibold text-emerald-700">${fmtINR(m.netPayout)}</td>
+          <td class="px-3 py-2 text-right">${(m.grossGmv > 0 ? m.netPayout / m.grossGmv * 100 : 0).toFixed(1)}%</td><td class="px-3 py-2 text-right">${fmtINR(m.deferred)}</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('amz-mFoot').innerHTML = `<tr>
+        <td class="px-3 py-2">Total</td><td class="px-3 py-2 text-right">${fmtNum(tot.orders)}</td><td class="px-3 py-2 text-right">${fmtNum(tot.units)}</td>
+        <td class="px-3 py-2 text-right">${fmtINR(tot.gmv)}</td><td class="px-3 py-2 text-right">—</td>
+        <td class="px-3 py-2 text-right text-rose-600">${fmtINR(tot.retAmt)}</td><td class="px-3 py-2 text-right">${(tot.rows > 0 ? tot.returns / tot.rows * 100 : 0).toFixed(1)}%</td>
+        <td class="px-3 py-2 text-right text-amber-700">${fmtINR(tot.es)}</td><td class="px-3 py-2 text-right text-emerald-700">${fmtINR(tot.pay)}</td>
+        <td class="px-3 py-2 text-right">${(tot.gmv > 0 ? tot.pay / tot.gmv * 100 : 0).toFixed(1)}%</td><td class="px-3 py-2 text-right">${fmtINR(tot.def)}</td>
+      </tr>`;
+
+      if (typeof Chart !== 'undefined') {
+        if (AMZ.charts.m) AMZ.charts.m.destroy();
+        AMZ.charts.m = new Chart(document.getElementById('amz-chartMonthly'), {
+          type: 'bar',
+          data: { labels: AMZ.monthly.map(m => m.month), datasets: [{ label: 'Gross GMV', data: AMZ.monthly.map(m => Math.round(m.grossGmv)), backgroundColor: '#1e293b', borderRadius: 5 }, { label: 'Net Payout', data: AMZ.monthly.map(m => Math.round(m.netPayout)), backgroundColor: '#10b981', borderRadius: 5 }, { label: 'Returns', data: AMZ.monthly.map(m => Math.round(Math.abs(m.returnAmt))), backgroundColor: '#f43f5e', borderRadius: 5 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => '₹' + (v / 100000).toFixed(1) + 'L' } } } }
+        });
+        if (AMZ.charts.p) AMZ.charts.p.destroy();
+        AMZ.charts.p = new Chart(document.getElementById('amz-chartPie'), {
+          type: 'doughnut',
+          data: { labels: ['Net Payout', 'Returns', 'Easy Ship', 'FBA + Comm'], datasets: [{ data: [Math.round(Math.max(0, tot.pay)), Math.round(Math.abs(tot.retAmt)), Math.round(Math.abs(tot.es)), Math.round(Math.abs(tot.fba) + Math.abs(tot.comm))], backgroundColor: ['#10b981', '#f43f5e', '#f59e0b', '#6366f1'], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+        if (AMZ.charts.asp) AMZ.charts.asp.destroy();
+        AMZ.charts.asp = new Chart(document.getElementById('amz-chartAsp'), {
+          type: 'bar',
+          data: {
+            labels: AMZ.monthly.map(m => m.month),
+            datasets: [
+              { label: 'Avg Selling Price (₹)', data: AMZ.monthly.map(m => m.units > 0 ? Math.round(m.grossGmv / m.units) : 0), backgroundColor: '#334155', yAxisID: 'y', borderRadius: 5 },
+              { label: 'Easy Ship % of GMV', data: AMZ.monthly.map(m => m.grossGmv > 0 ? Number((Math.abs(m.easyShip) / m.grossGmv * 100).toFixed(1)) : 0), type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', yAxisID: 'y1', tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { position: 'left', ticks: { callback: v => '₹' + v } }, y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } } } }
+        });
+      }
+
+      // Deep Analytics: Waterfall + Top/Bottom SKUs
+      const gmv = tot.gmv || 1;
+      document.getElementById('amz-waterfall').innerHTML = [
+        renderBarRow('Gross GMV (100%)', tot.gmv, 100, 'bg-slate-800'),
+        renderBarRow('Returns Deducted', Math.abs(tot.retAmt), Math.abs(tot.retAmt) / gmv * 100, 'bg-rose-500'),
+        renderBarRow('Easy Ship Charges (Net)', Math.abs(tot.es), Math.abs(tot.es) / gmv * 100, 'bg-amber-500'),
+        renderBarRow('Commission & Closing Fee', Math.abs(tot.comm), Math.abs(tot.comm) / gmv * 100, 'bg-indigo-500'),
+        renderBarRow('FBA Fees (Net)', Math.abs(tot.fba), Math.abs(tot.fba) / gmv * 100, 'bg-violet-500'),
+        renderBarRow('Promos + Tax/Other', Math.abs(tot.promo) + Math.abs(tot.tax), (Math.abs(tot.promo) + Math.abs(tot.tax)) / gmv * 100, 'bg-slate-400'),
+        renderBarRow('Net Bank Payout', tot.pay, tot.pay / gmv * 100, 'bg-emerald-600')
+      ].join('');
+
+      const byPay = [...AMZ.skus].sort((a, b) => b.netPayout - a.netPayout);
+      document.getElementById('amz-topWinners').innerHTML = byPay.slice(0, 5).map(s => `<div class="flex justify-between p-2 rounded bg-emerald-50/60">
+        <span class="font-medium truncate max-w-[200px]">${s.sku} (${fmtNum(s.units)}u)</span>
+        <span class="font-bold text-emerald-700">${fmtINR(s.netPayout)} (${s.payPct.toFixed(1)}%)</span>
+      </div>`).join('');
+
+      const risk = [...AMZ.skus].filter(s => s.units >= 10).sort((a, b) => a.payPct - b.payPct);
+      document.getElementById('amz-riskSkus').innerHTML = (risk.length ? risk : byPay.slice(-5)).slice(0, 5).map(s => `<div class="flex justify-between p-2 rounded bg-rose-50/60">
+        <span class="font-medium truncate max-w-[200px]">${s.sku} (Ret ${s.retPct.toFixed(1)}%)</span>
+        <span class="font-bold text-rose-700">${fmtINR(s.netPayout)} (${s.payPct.toFixed(1)}%)</span>
+      </div>`).join('');
+
+      renderAmzSkus();
+      document.getElementById('amz-pay').innerHTML = AMZ.payModes.map(p => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <h3 class="text-sm font-semibold">${p.mode}</h3>
+          <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
+            <div><span class="text-slate-500">Shipments:</span> <strong>${fmtNum(p.rows)}</strong></div>
+            <div><span class="text-slate-500">Return Rate:</span> <strong class="text-rose-600">${(p.rows > 0 ? p.returns / p.rows * 100 : 0).toFixed(1)}%</strong></div>
+            <div><span class="text-slate-500">Gross GMV:</span> <strong>${fmtINR(p.grossGmv)}</strong></div>
+            <div><span class="text-slate-500">Net Payout:</span> <strong class="text-emerald-700">${fmtINR(p.netPayout)}</strong></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderAmzSkus() {
+      const q = document.getElementById('amz-search').value.toLowerCase();
+      const act = document.getElementById('amz-actionFilter').value;
+      let list = AMZ.skus.map(s => {
+        const c = AMZ.costs[s.sku] || { cogs: 0, pkg: 0 };
+        const nu = s.avgPay - (c.cogs || 0) - (c.pkg || 0);
+        return { ...s, cogs: c.cogs || 0, pkg: c.pkg || 0, nu, tot: nu * s.units };
+      });
+      document.getElementById('amz-totProfit').textContent = fmtINR(list.reduce((a, x) => a + x.tot, 0));
+      if (q) list = list.filter(s => s.sku.toLowerCase().includes(q) || s.asin.toLowerCase().includes(q) || s.title.toLowerCase().includes(q));
+      if (act !== 'ALL') list = list.filter(s => s.action === act);
+      document.getElementById('amz-skuBody').innerHTML = list.map(s => {
+        const safe = s.sku.replace(/"/g, '&quot;'), cls = s.tot >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 max-w-[210px]"><div class="font-semibold truncate">${s.sku}</div><div class="text-[11px] text-slate-500 truncate">${s.asin} · ${s.title}</div></td>
+          <td class="px-3 py-2 text-right">${fmtNum(s.units)}</td><td class="px-3 py-2 text-right">${s.retPct.toFixed(1)}%</td>
+          <td class="px-3 py-2 text-right">${fmtINR(s.grossGmv)}</td><td class="px-3 py-2 text-right font-medium">${fmtINR(s.netPayout)}</td>
+          <td class="px-3 py-2 text-right">${fmtINR(s.avgPay, 2)}</td>
+          <td class="px-3 py-2 text-right bg-blue-50/50"><input type="number" min="0" data-mp="amz" data-sku="${safe}" data-f="cogs" value="${s.cogs || ''}" placeholder="0" class="cost-inp w-16 text-right px-1.5 py-1 rounded border border-blue-200 bg-white" /></td>
+          <td class="px-3 py-2 text-right bg-blue-50/50"><input type="number" min="0" data-mp="amz" data-sku="${safe}" data-f="pkg" value="${s.pkg || ''}" placeholder="0" class="cost-inp w-16 text-right px-1.5 py-1 rounded border border-blue-200 bg-white" /></td>
+          <td class="px-3 py-2 text-right font-semibold ${cls}">${fmtINR(s.nu, 2)}</td><td class="px-3 py-2 text-right font-bold ${cls}">${fmtINR(s.tot)}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls(s.action)}">${s.action}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ==================== 2. FLIPKART ====================
+    const FK_SAMPLE = {
+      badge: 'Sample Loaded: Oct 2026 (5,133 Orders · 5,307 Units)',
+      monthly: [{ month: '2026-10', orders: 5133, grossUnits: 5307, rto: 626, rvp: 398, cancelled: 1859, netUnits: 2424, itemValue: 732649.94, accountedSales: 456838.92, totalExpenses: -185837.69, revShipping: -94761.00, settlement: 271181.81, settled: 250038.51, pending: 21143.30 }],
+      expBreak: { comm: -14227.50, coll: -1542.88, fixed: -43940.00, pickPack: -812.00, fwd: 0, rev: -94761.00, tax: -29869.09, itc: 29869.09 },
+      fulfill: [
+        { type: 'NON_FBF', orders: 5127, itemValue: 720860.94, settlement: 268047.09, netUnits: 2378 },
+        { type: 'FBF', orders: 59, itemValue: 11789.00, settlement: 3134.72, netUnits: 46 }
+      ],
+      payModes: [
+        { mode: 'Postpaid (COD)', orders: 2669, grossUnits: 2724, rto: 423, rvp: 209, cancelled: 785, netUnits: 1307, itemValue: 422110.42, settlement: 172896.57 },
+        { mode: 'Prepaid', orders: 2443, grossUnits: 2502, rto: 184, rvp: 176, cancelled: 1052, netUnits: 1090, itemValue: 304165.52, settlement: 98667.11 },
+        { mode: 'Part Payment', orders: 74, grossUnits: 81, rto: 19, rvp: 13, cancelled: 22, netUnits: 27, itemValue: 6374.00, settlement: -381.87 }
+      ],
+      skus: [
+        { sku: 'combo_bartan_1+5+9+12+17.___+', grossUnits: 74, rto: 14, rvp: 3, cancelled: 6, netUnits: 51, itemValue: 35831.50, settlement: 19140.47 },
+        { sku: '24+25+27+29', grossUnits: 107, rto: 15, rvp: 2, cancelled: 32, netUnits: 58, itemValue: 30434.68, settlement: 16617.22 },
+        { sku: 'combo_bartan_3+8+10+15___2', grossUnits: 98, rto: 16, rvp: 9, cancelled: 12, netUnits: 61, itemValue: 33607.00, settlement: 15255.63 },
+        { sku: 'B26', grossUnits: 344, rto: 47, rvp: 55, cancelled: 14, netUnits: 228, itemValue: 53213.50, settlement: 12925.44 },
+        { sku: 'combo_bartan_1+9+17+20', grossUnits: 320, rto: 27, rvp: 7, cancelled: 219, netUnits: 67, itemValue: 29413.00, settlement: 10433.38 },
+        { sku: '0P-0ZHQ-X61P', grossUnits: 192, rto: 6, rvp: 7, cancelled: 7, netUnits: 172, itemValue: 25088.00, settlement: 10137.56 }
+      ]
+    };
+
+    const FK = { badge: FK_SAMPLE.badge, monthly: JSON.parse(JSON.stringify(FK_SAMPLE.monthly)), expBreak: { ...FK_SAMPLE.expBreak }, fulfill: JSON.parse(JSON.stringify(FK_SAMPLE.fulfill)), payModes: JSON.parse(JSON.stringify(FK_SAMPLE.payModes)), skus: [], costs: {}, charts: {} };
+    try { FK.costs = JSON.parse(localStorage.getItem('fk_sku_costs_v1') || '{}'); } catch (e) {}
+
+    function prepFkSkus(raw) {
+      return raw.map(s => {
+        const shipped = Math.max(0, s.grossUnits - s.cancelled);
+        const rtoRvpPct = shipped > 0 ? ((s.rto + s.rvp) / shipped) * 100 : 0;
+        const cancelPct = s.grossUnits > 0 ? (s.cancelled / s.grossUnits) * 100 : 0;
+        const settlePerNet = s.netUnits > 0 ? s.settlement / s.netUnits : 0;
+        const settlePct = s.itemValue > 0 ? (s.settlement / s.itemValue) * 100 : 0;
+        let action = 'Maintain & Monitor';
+        if (s.settlement <= 0 || settlePct < 15) action = 'Discontinue / Hike Price';
+        else if (cancelPct >= 40) action = 'Check High Cancellations';
+        else if (rtoRvpPct >= 25) action = 'Fix RTO / RVP Returns';
+        else if (settlePct >= 40 && rtoRvpPct < 15) action = 'Scale Ads (High Margin)';
+        return { ...s, rtoRvpPct, cancelPct, settlePerNet, settlePct, action };
+      });
+    }
+
+    function renderFk() {
+      document.getElementById('fk-badge').textContent = FK.badge;
+      const tot = FK.monthly.reduce((a, m) => {
+        a.orders += m.orders; a.gross += m.grossUnits; a.net += m.netUnits; a.rto += m.rto; a.rvp += m.rvp; a.canc += m.cancelled;
+        a.val += m.itemValue; a.settle += m.settlement; a.settled += m.settled; a.pend += m.pending; a.exp += m.totalExpenses; a.rev += m.revShipping;
+        return a;
+      }, { orders: 0, gross: 0, net: 0, rto: 0, rvp: 0, canc: 0, val: 0, settle: 0, settled: 0, pend: 0, exp: 0, rev: 0 });
+
+      document.getElementById('fk-kpiGmv').textContent = fmtINR(tot.val);
+      document.getElementById('fk-kpiUnits').textContent = `${fmtNum(tot.gross)} Gross · ${fmtNum(tot.net)} Net Delivered`;
+      document.getElementById('fk-kpiSettle').textContent = `${fmtINR(tot.settle)} (${(tot.val > 0 ? tot.settle / tot.val * 100 : 0).toFixed(1)}%)`;
+      document.getElementById('fk-kpiSettledPend').textContent = `Settled: ${fmtINR(tot.settled)} · Pending: ${fmtINR(tot.pend)}`;
+      document.getElementById('fk-kpiLoss').textContent = `${fmtNum(tot.rto + tot.rvp + tot.canc)} Units`;
+      document.getElementById('fk-kpiLossBreak').textContent = `RTO: ${fmtNum(tot.rto)} · RVP: ${fmtNum(tot.rvp)} · Canc: ${fmtNum(tot.canc)}`;
+      document.getElementById('fk-kpiExp').textContent = fmtINR(Math.abs(tot.exp));
+      document.getElementById('fk-kpiRevShip').textContent = `Reverse Shipping: ${fmtINR(Math.abs(tot.rev))}`;
+
+      document.getElementById('fk-mBody').innerHTML = FK.monthly.map(m => `<tr class="hover:bg-slate-50">
+        <td class="px-3 py-2 font-semibold">${m.month}</td><td class="px-3 py-2 text-right">${fmtNum(m.grossUnits)}</td>
+        <td class="px-3 py-2 text-right font-medium text-emerald-700">${fmtNum(m.netUnits)}</td>
+        <td class="px-3 py-2 text-right text-xs text-rose-600">${fmtNum(m.rto)} / ${fmtNum(m.rvp)} / ${fmtNum(m.cancelled)}</td>
+        <td class="px-3 py-2 text-right font-medium">${fmtINR(m.itemValue)}</td><td class="px-3 py-2 text-right">${fmtINR(m.accountedSales)}</td>
+        <td class="px-3 py-2 text-right text-amber-700">${fmtINR(m.totalExpenses)}</td><td class="px-3 py-2 text-right text-rose-600">${fmtINR(m.revShipping)}</td>
+        <td class="px-3 py-2 text-right font-semibold text-emerald-700">${fmtINR(m.settlement)}</td>
+        <td class="px-3 py-2 text-right">${(m.itemValue > 0 ? m.settlement / m.itemValue * 100 : 0).toFixed(1)}%</td><td class="px-3 py-2 text-right">${fmtINR(m.pending)}</td>
+      </tr>`).join('');
+
+      if (typeof Chart !== 'undefined') {
+        if (FK.charts.m) FK.charts.m.destroy();
+        FK.charts.m = new Chart(document.getElementById('fk-chartMonthly'), {
+          type: 'bar',
+          data: { labels: FK.monthly.map(m => m.month), datasets: [{ label: 'Order Item Value', data: FK.monthly.map(m => Math.round(m.itemValue)), backgroundColor: '#1e3a8a', borderRadius: 5 }, { label: 'Accounted Sales', data: FK.monthly.map(m => Math.round(m.accountedSales)), backgroundColor: '#3b82f6', borderRadius: 5 }, { label: 'Bank Settlement', data: FK.monthly.map(m => Math.round(m.settlement)), backgroundColor: '#10b981', borderRadius: 5 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => '₹' + (v / 100000).toFixed(1) + 'L' } } } }
+        });
+        if (FK.charts.p) FK.charts.p.destroy();
+        FK.charts.p = new Chart(document.getElementById('fk-chartPie'), {
+          type: 'doughnut',
+          data: { labels: ['Delivered', 'Cancelled', 'RTO', 'RVP'], datasets: [{ data: [tot.net, tot.canc, tot.rto, tot.rvp], backgroundColor: ['#10b981', '#94a3b8', '#f59e0b', '#f43f5e'], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+        if (FK.charts.exp) FK.charts.exp.destroy();
+        const eb = FK.expBreak;
+        FK.charts.exp = new Chart(document.getElementById('fk-chartExp'), {
+          type: 'bar',
+          data: {
+            labels: ['Rev. Shipping', 'Fixed Fee', 'Taxes (GST/TCS/TDS)', 'Commission', 'Collection', 'Pick & Pack'],
+            datasets: [{ label: 'Expense (₹)', data: [Math.abs(eb.rev), Math.abs(eb.fixed), Math.abs(eb.tax), Math.abs(eb.comm), Math.abs(eb.coll), Math.abs(eb.pickPack)].map(Math.round), backgroundColor: ['#f43f5e', '#f59e0b', '#6366f1', '#3b82f6', '#8b5cf6', '#94a3b8'], borderRadius: 5 }]
+          },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      document.getElementById('fk-fulfillCards').innerHTML = FK.fulfill.map(f => `<div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <p class="font-bold text-slate-800">${f.type}</p>
+        <p class="text-slate-600 mt-1">${fmtNum(f.orders)} rows · ${fmtNum(f.netUnits)} net</p>
+        <p class="font-semibold text-emerald-700 mt-0.5">${fmtINR(f.settlement)} (${(f.itemValue > 0 ? f.settlement / f.itemValue * 100 : 0).toFixed(1)}%)</p>
+      </div>`).join('');
+
+      const eb = FK.expBreak;
+      document.getElementById('fk-feeList').innerHTML = [
+        renderBarRow('Reverse Shipping Fee', Math.abs(eb.rev), Math.abs(tot.exp) > 0 ? Math.abs(eb.rev) / Math.abs(tot.exp) * 100 : 0, 'bg-rose-500'),
+        renderBarRow('Fixed Fee', Math.abs(eb.fixed), Math.abs(tot.exp) > 0 ? Math.abs(eb.fixed) / Math.abs(tot.exp) * 100 : 0, 'bg-amber-500'),
+        renderBarRow('Input Tax Credit (Offsetting Taxes)', eb.itc, Math.abs(tot.exp) > 0 ? eb.itc / Math.abs(tot.exp) * 100 : 0, 'bg-emerald-500')
+      ].join('');
+
+      const bySet = [...FK.skus].sort((a, b) => b.settlement - a.settlement);
+      document.getElementById('fk-topWinners').innerHTML = bySet.slice(0, 5).map(s => `<div class="flex justify-between p-2 rounded bg-emerald-50/60">
+        <span class="font-medium truncate max-w-[200px]">${s.sku} (${fmtNum(s.netUnits)}u)</span>
+        <span class="font-bold text-emerald-700">${fmtINR(s.settlement)} (${s.settlePct.toFixed(1)}%)</span>
+      </div>`).join('');
+
+      const fkRisk = [...FK.skus].sort((a, b) => (b.rtoRvpPct + b.cancelPct) - (a.rtoRvpPct + a.cancelPct));
+      document.getElementById('fk-riskSkus').innerHTML = fkRisk.slice(0, 5).map(s => `<div class="flex justify-between p-2 rounded bg-rose-50/60">
+        <span class="font-medium truncate max-w-[200px]">${s.sku} (RTO+RVP ${s.rtoRvpPct.toFixed(0)}% · Canc ${s.cancelPct.toFixed(0)}%)</span>
+        <span class="font-bold text-rose-700">${fmtINR(s.settlement)}</span>
+      </div>`).join('');
+
+      renderFkSkus();
+      document.getElementById('fk-pay').innerHTML = FK.payModes.map(p => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <h3 class="text-sm font-semibold">${p.mode}</h3>
+          <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
+            <div><span class="text-slate-500">Orders:</span> <strong>${fmtNum(p.orders)}</strong></div>
+            <div><span class="text-slate-500">Net Delivered:</span> <strong class="text-emerald-700">${fmtNum(p.netUnits)}</strong></div>
+            <div><span class="text-slate-500">Item Value:</span> <strong>${fmtINR(p.itemValue)}</strong></div>
+            <div><span class="text-slate-500">Settlement:</span> <strong class="text-emerald-700">${fmtINR(p.settlement)}</strong></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderFkSkus() {
+      const q = document.getElementById('fk-search').value.toLowerCase();
+      const act = document.getElementById('fk-actionFilter').value;
+      let list = FK.skus.map(s => {
+        const c = FK.costs[s.sku] || { cogs: 0, pkg: 0 };
+        const nu = s.settlePerNet - (c.cogs || 0) - (c.pkg || 0);
+        return { ...s, cogs: c.cogs || 0, pkg: c.pkg || 0, nu, tot: nu * s.netUnits };
+      });
+      document.getElementById('fk-totProfit').textContent = fmtINR(list.reduce((a, x) => a + x.tot, 0));
+      if (q) list = list.filter(s => s.sku.toLowerCase().includes(q));
+      if (act !== 'ALL') list = list.filter(s => s.action === act);
+      document.getElementById('fk-skuBody').innerHTML = list.map(s => {
+        const safe = s.sku.replace(/"/g, '&quot;'), cls = s.tot >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 max-w-[200px]"><div class="font-semibold truncate">${s.sku}</div><div class="text-[11px] text-slate-500">RTO: ${s.rto} · RVP: ${s.rvp} · Canc: ${s.cancelled}</div></td>
+          <td class="px-3 py-2 text-right">${fmtNum(s.grossUnits)}</td><td class="px-3 py-2 text-right font-medium text-emerald-700">${fmtNum(s.netUnits)}</td>
+          <td class="px-3 py-2 text-right">${s.rtoRvpPct.toFixed(1)}%</td><td class="px-3 py-2 text-right">${fmtINR(s.itemValue)}</td>
+          <td class="px-3 py-2 text-right font-medium">${fmtINR(s.settlement)}</td><td class="px-3 py-2 text-right">${fmtINR(s.settlePerNet, 2)}</td>
+          <td class="px-3 py-2 text-right bg-blue-50/50"><input type="number" min="0" data-mp="fk" data-sku="${safe}" data-f="cogs" value="${s.cogs || ''}" placeholder="0" class="cost-inp w-16 text-right px-1.5 py-1 rounded border border-blue-200 bg-white" /></td>
+          <td class="px-3 py-2 text-right bg-blue-50/50"><input type="number" min="0" data-mp="fk" data-sku="${safe}" data-f="pkg" value="${s.pkg || ''}" placeholder="0" class="cost-inp w-16 text-right px-1.5 py-1 rounded border border-blue-200 bg-white" /></td>
+          <td class="px-3 py-2 text-right font-semibold ${cls}">${fmtINR(s.nu, 2)}</td><td class="px-3 py-2 text-right font-bold ${cls}">${fmtINR(s.tot)}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls(s.action)}">${s.action}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ==================== 3. MEESHO ====================
+    const MSH_SAMPLE = {
+      badge: 'Sample Loaded: Oct 2026 (7,366 Sub-orders · 109 SKUs)',
+      monthly: [{ month: '2026-10', orders: 7366, delivered: 5742, rto: 632, returned: 264, cancelled: 707, orderValue: 1587514.00, deliveredValue: 1256969.00, rtoValue: 125965.00, cancValue: 138154.00, retValue: 61467.00, returnPenalty: -40161.93, payoutValue: 804027.49 }],
+      bands: [
+        { band: '< ₹150', orders: 1181, delivered: 726, val: 117868.00, payout: 19777.39 },
+        { band: '₹150–₹300', orders: 5840, delivered: 4772, val: 1348325.00, payout: 726463.73 },
+        { band: '> ₹300', orders: 345, delivered: 244, val: 121321.00, payout: 57786.37 }
+      ],
+      skus: [
+        { sku: '24_kachua', orders: 1687, delivered: 1385, rto: 131, returned: 52, cancelled: 113, orderValue: 446502.00, payoutValue: 259238.23 },
+        { sku: 'kachua12shades', orders: 1338, delivered: 1104, rto: 101, returned: 37, cancelled: 95, orderValue: 263510.00, payoutValue: 129083.59 },
+        { sku: 'premium_kachua24', orders: 759, delivered: 623, rto: 60, returned: 27, cancelled: 47, orderValue: 202840.00, payoutValue: 115953.35 },
+        { sku: 'kachua24', orders: 477, delivered: 390, rto: 32, returned: 24, cancelled: 29, orderValue: 118806.00, payoutValue: 65526.77 },
+        { sku: 'dark_pencil D2', orders: 524, delivered: 340, rto: 86, returned: 7, cancelled: 90, orderValue: 49501.00, payoutValue: 7515.15 }
+      ],
+      orders: [
+        { subOrderId: '347924122949977600_1', orderDate: '2026-10-31', sku: 'dark_pencil D1', qty: 1, orderValue: 109.00, status: 'RTO', payoutValue: 0.00, payoutStatus: 'NA' },
+        { subOrderId: '347928382620369536_1', orderDate: '2026-10-31', sku: 'dark_pencil D2', qty: 1, orderValue: 89.00, status: 'RTO', payoutValue: 0.00, payoutStatus: 'NA' }
+      ]
+    };
+
+    const MSH = { badge: MSH_SAMPLE.badge, monthly: JSON.parse(JSON.stringify(MSH_SAMPLE.monthly)), bands: JSON.parse(JSON.stringify(MSH_SAMPLE.bands)), skus: [], orders: JSON.parse(JSON.stringify(MSH_SAMPLE.orders)), costs: {}, page: 1, charts: {} };
+    try { MSH.costs = JSON.parse(localStorage.getItem('meesho_sku_costs_v1') || '{}'); } catch (e) {}
+
+    function prepMshSkus(raw) {
+      return raw.map(s => {
+        const shipped = Math.max(0, s.orders - s.cancelled);
+        const rtoRetPct = shipped > 0 ? ((s.rto + s.returned) / shipped) * 100 : 0;
+        const payPct = s.orderValue > 0 ? (s.payoutValue / s.orderValue) * 100 : 0;
+        const payPerDeliv = s.delivered > 0 ? s.payoutValue / s.delivered : 0;
+        let action = 'Maintain & Monitor';
+        if (s.payoutValue <= 0 || payPct < 20) action = 'Low Payout / Reprice';
+        else if (rtoRetPct >= 20) action = 'Fix RTO / Returns';
+        else if (payPct >= 50 && rtoRetPct < 15) action = 'Scale Ads (High Margin)';
+        return { ...s, rtoRetPct, payPct, payPerDeliv, action };
+      });
+    }
+
+    function renderMsh() {
+      document.getElementById('msh-badge').textContent = MSH.badge;
+      const tot = MSH.monthly.reduce((a, m) => {
+        a.orders += m.orders; a.deliv += m.delivered; a.rto += m.rto; a.ret += m.returned; a.canc += m.cancelled;
+        a.val += m.orderValue; a.dval += m.deliveredValue; a.rtoVal += (m.rtoValue || 0); a.cancVal += (m.cancValue || 0); a.retVal += (m.retValue || 0);
+        a.retPen += m.returnPenalty; a.pay += m.payoutValue;
+        return a;
+      }, { orders: 0, deliv: 0, rto: 0, ret: 0, canc: 0, val: 0, dval: 0, rtoVal: 0, cancVal: 0, retVal: 0, retPen: 0, pay: 0 });
+
+      document.getElementById('msh-kpiVal').textContent = fmtINR(tot.val);
+      document.getElementById('msh-kpiOrders').textContent = `${fmtNum(tot.orders)} Sub-orders · ${fmtNum(tot.deliv)} Delivered`;
+      document.getElementById('msh-kpiPayout').textContent = fmtINR(tot.pay);
+      document.getElementById('msh-kpiPayoutPct').textContent = `${(tot.val > 0 ? tot.pay / tot.val * 100 : 0).toFixed(1)}% of Order Value`;
+      document.getElementById('msh-kpiDelivRate').textContent = `${(tot.orders > 0 ? tot.deliv / tot.orders * 100 : 0).toFixed(1)}%`;
+      document.getElementById('msh-kpiDelivVal').textContent = `Delivered Value: ${fmtINR(tot.dval)}`;
+      document.getElementById('msh-kpiLoss').textContent = `${fmtNum(tot.rto + tot.ret + tot.canc)} Orders`;
+      document.getElementById('msh-kpiLossBreak').textContent = `RTO: ${fmtNum(tot.rto)} · Ret: ${fmtNum(tot.ret)} · Canc: ${fmtNum(tot.canc)}`;
+
+      document.getElementById('msh-mBody').innerHTML = MSH.monthly.map(m => `<tr class="hover:bg-slate-50">
+        <td class="px-3 py-2 font-semibold">${m.month}</td><td class="px-3 py-2 text-right">${fmtNum(m.orders)}</td>
+        <td class="px-3 py-2 text-right font-medium text-emerald-700">${fmtNum(m.delivered)}</td>
+        <td class="px-3 py-2 text-right text-xs text-rose-600">${fmtNum(m.rto)} / ${fmtNum(m.returned)} / ${fmtNum(m.cancelled)}</td>
+        <td class="px-3 py-2 text-right font-medium">${fmtINR(m.orderValue)}</td><td class="px-3 py-2 text-right">${fmtINR(m.deliveredValue)}</td>
+        <td class="px-3 py-2 text-right text-rose-600">${fmtINR(m.returnPenalty)}</td>
+        <td class="px-3 py-2 text-right font-semibold text-emerald-700">${fmtINR(m.payoutValue)}</td>
+        <td class="px-3 py-2 text-right">${(m.orderValue > 0 ? m.payoutValue / m.orderValue * 100 : 0).toFixed(1)}%</td>
+      </tr>`).join('');
+
+      if (typeof Chart !== 'undefined') {
+        if (MSH.charts.m) MSH.charts.m.destroy();
+        MSH.charts.m = new Chart(document.getElementById('msh-chartMonthly'), {
+          type: 'bar',
+          data: { labels: MSH.monthly.map(m => m.month), datasets: [{ label: 'Total Order Value', data: MSH.monthly.map(m => Math.round(m.orderValue)), backgroundColor: '#701a75', borderRadius: 5 }, { label: 'Delivered Value', data: MSH.monthly.map(m => Math.round(m.deliveredValue)), backgroundColor: '#ec4899', borderRadius: 5 }, { label: 'Net Payout', data: MSH.monthly.map(m => Math.round(m.payoutValue)), backgroundColor: '#10b981', borderRadius: 5 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => '₹' + (v / 100000).toFixed(1) + 'L' } } } }
+        });
+        if (MSH.charts.p) MSH.charts.p.destroy();
+        MSH.charts.p = new Chart(document.getElementById('msh-chartPie'), {
+          type: 'doughnut',
+          data: { labels: ['Delivered', 'Cancelled', 'RTO', 'Returned'], datasets: [{ data: [tot.deliv, tot.canc, tot.rto, tot.ret], backgroundColor: ['#10b981', '#94a3b8', '#f59e0b', '#f43f5e'], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+        if (MSH.charts.b) MSH.charts.b.destroy();
+        MSH.charts.b = new Chart(document.getElementById('msh-chartBand'), {
+          type: 'bar',
+          data: {
+            labels: MSH.bands.map(b => b.band),
+            datasets: [
+              { label: 'Delivered %', data: MSH.bands.map(b => b.orders > 0 ? Number((b.delivered / b.orders * 100).toFixed(1)) : 0), backgroundColor: '#a21caf', borderRadius: 5 },
+              { label: 'Payout % of Value', data: MSH.bands.map(b => b.val > 0 ? Number((b.payout / b.val * 100).toFixed(1)) : 0), backgroundColor: '#10b981', borderRadius: 5 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { max: 100, ticks: { callback: v => v + '%' } } } }
+        });
+      }
+
+      const tv = tot.val || 1;
+      document.getElementById('msh-funnel').innerHTML = [
+        renderBarRow('Total Order Value (100%)', tot.val, 100, 'bg-fuchsia-900'),
+        renderBarRow('Lost to Cancelled Orders', tot.cancVal, tot.cancVal / tv * 100, 'bg-slate-400'),
+        renderBarRow('Lost to RTO (Logistics Return)', tot.rtoVal, tot.rtoVal / tv * 100, 'bg-amber-500'),
+        renderBarRow('Lost to Returns + Penalty', tot.retVal + Math.abs(tot.retPen), (tot.retVal + Math.abs(tot.retPen)) / tv * 100, 'bg-rose-500'),
+        renderBarRow('Net Payout Received', tot.pay, tot.pay / tv * 100, 'bg-emerald-600')
+      ].join('');
+
+      const byMshPay = [...MSH.skus].sort((a, b) => b.payoutValue - a.payoutValue);
+      document.getElementById('msh-topWinners').innerHTML = byMshPay.slice(0, 5).map(s => `<div class="flex justify-between p-2 rounded bg-emerald-50/60">
+        <span class="font-medium truncate max-w-[200px]">${s.sku} (${fmtNum(s.delivered)} deliv)</span>
+        <span class="font-bold text-emerald-700">${fmtINR(s.payoutValue)} (${s.payPct.toFixed(1)}%)</span>
+      </div>`).join('');
+
+      const mshRisk = [...MSH.skus].filter(s => s.orders >= 10).sort((a, b) => a.payPct - b.payPct);
+      document.getElementById('msh-riskSkus').innerHTML = (mshRisk.length ? mshRisk : byMshPay.slice(-5)).slice(0, 5).map(s => `<div class="flex justify-between p-2 rounded bg-rose-50/60">
+        <span class="font-medium truncate max-w-[200px]">${s.sku} (RTO+Ret ${s.rtoRetPct.toFixed(1)}%)</span>
+        <span class="font-bold text-rose-700">${fmtINR(s.payoutValue)} (${s.payPct.toFixed(1)}%)</span>
+      </div>`).join('');
+
+      renderMshSkus();
+      renderMshOrders();
+    }
+
+    function renderMshSkus() {
+      const q = document.getElementById('msh-search').value.toLowerCase();
+      const act = document.getElementById('msh-actionFilter').value;
+      let list = MSH.skus.map(s => {
+        const c = MSH.costs[s.sku] || { cogs: 0, pkg: 0 };
+        const nu = s.payPerDeliv - (c.cogs || 0) - (c.pkg || 0);
+        return { ...s, cogs: c.cogs || 0, pkg: c.pkg || 0, nu, tot: nu * s.delivered };
+      });
+      document.getElementById('msh-totProfit').textContent = fmtINR(list.reduce((a, x) => a + x.tot, 0));
+      if (q) list = list.filter(s => s.sku.toLowerCase().includes(q));
+      if (act !== 'ALL') list = list.filter(s => s.action === act);
+      document.getElementById('msh-skuBody').innerHTML = list.map(s => {
+        const safe = s.sku.replace(/"/g, '&quot;'), cls = s.tot >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 max-w-[200px]"><div class="font-semibold truncate">${s.sku}</div><div class="text-[11px] text-slate-500">RTO: ${s.rto} · Ret: ${s.returned} · Canc: ${s.cancelled}</div></td>
+          <td class="px-3 py-2 text-right">${fmtNum(s.orders)}</td><td class="px-3 py-2 text-right font-medium text-emerald-700">${fmtNum(s.delivered)}</td>
+          <td class="px-3 py-2 text-right">${s.rtoRetPct.toFixed(1)}%</td><td class="px-3 py-2 text-right">${fmtINR(s.orderValue)}</td>
+          <td class="px-3 py-2 text-right font-medium">${fmtINR(s.payoutValue)}</td><td class="px-3 py-2 text-right">${fmtINR(s.payPerDeliv, 2)}</td>
+          <td class="px-3 py-2 text-right bg-blue-50/50"><input type="number" min="0" data-mp="msh" data-sku="${safe}" data-f="cogs" value="${s.cogs || ''}" placeholder="0" class="cost-inp w-16 text-right px-1.5 py-1 rounded border border-blue-200 bg-white" /></td>
+          <td class="px-3 py-2 text-right bg-blue-50/50"><input type="number" min="0" data-mp="msh" data-sku="${safe}" data-f="pkg" value="${s.pkg || ''}" placeholder="0" class="cost-inp w-16 text-right px-1.5 py-1 rounded border border-blue-200 bg-white" /></td>
+          <td class="px-3 py-2 text-right font-semibold ${cls}">${fmtINR(s.nu, 2)}</td><td class="px-3 py-2 text-right font-bold ${cls}">${fmtINR(s.tot)}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls(s.action)}">${s.action}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderMshOrders() {
+      const q = document.getElementById('msh-ordSearch').value.toLowerCase();
+      const st = document.getElementById('msh-ordStatus').value;
+      let list = MSH.orders;
+      if (q) list = list.filter(o => o.subOrderId.toLowerCase().includes(q) || o.sku.toLowerCase().includes(q));
+      if (st !== 'ALL') list = list.filter(o => o.status.toLowerCase() === st.toLowerCase());
+      const totP = Math.max(1, Math.ceil(list.length / 100));
+      if (MSH.page > totP) MSH.page = totP;
+      const slice = list.slice((MSH.page - 1) * 100, MSH.page * 100);
+      document.getElementById('msh-ordPageInfo').textContent = `Page ${MSH.page} / ${totP} (${fmtNum(list.length)})`;
+      document.getElementById('msh-ordBody').innerHTML = slice.map(o => `<tr class="hover:bg-slate-50">
+        <td class="px-3 py-2 font-mono text-[11px]">${o.subOrderId}</td><td class="px-3 py-2">${o.orderDate}</td><td class="px-3 py-2 font-medium">${o.sku}</td>
+        <td class="px-3 py-2 text-right">${o.qty}</td><td class="px-3 py-2 text-right">${fmtINR(o.orderValue, 2)}</td><td class="px-3 py-2">${o.status}</td>
+        <td class="px-3 py-2 text-right font-semibold ${o.payoutValue < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtINR(o.payoutValue, 2)}</td>
+        <td class="px-3 py-2 text-right">${(o.orderValue > 0 ? o.payoutValue / o.orderValue * 100 : 0).toFixed(1)}%</td><td class="px-3 py-2 text-slate-500">${o.payoutStatus}</td>
+      </tr>`).join('');
+    }
+
+    // ==================== 4. COMBINED ====================
+    let cmbChartInst = null;
+    function renderCombined() {
+      const a = AMZ.monthly.reduce((x, m) => ({ o: x.o + m.orders, g: x.g + m.grossGmv, p: x.p + m.netPayout }), { o: 0, g: 0, p: 0 });
+      const f = FK.monthly.reduce((x, m) => ({ o: x.o + m.orders, g: x.g + m.itemValue, p: x.p + m.settlement }), { o: 0, g: 0, p: 0 });
+      const m = MSH.monthly.reduce((x, r) => ({ o: x.o + r.orders, g: x.g + r.orderValue, p: x.p + r.payoutValue }), { o: 0, g: 0, p: 0 });
+      const totG = a.g + f.g + m.g, totP = a.p + f.p + m.p, totO = a.o + f.o + m.o;
+      document.getElementById('cmb-gmv').textContent = fmtINR(totG);
+      document.getElementById('cmb-payout').textContent = fmtINR(totP);
+      document.getElementById('cmb-payoutPct').textContent = `${(totG > 0 ? totP / totG * 100 : 0).toFixed(1)}% of Combined GMV`;
+      document.getElementById('cmb-orders').textContent = fmtNum(totO);
+      document.getElementById('cmb-body').innerHTML = [
+        { name: 'Amazon India', ...a }, { name: 'Flipkart', ...f }, { name: 'Meesho', ...m },
+        { name: 'Total Combined', o: totO, g: totG, p: totP, bold: true }
+      ].map(r => `<tr class="${r.bold ? 'bg-slate-50 font-bold border-t-2 border-slate-200' : 'hover:bg-slate-50'}">
+        <td class="px-4 py-2.5">${r.name}</td><td class="px-4 py-2.5 text-right">${fmtNum(r.o)}</td>
+        <td class="px-4 py-2.5 text-right">${fmtINR(r.g)}</td><td class="px-4 py-2.5 text-right text-emerald-700">${fmtINR(r.p)}</td>
+        <td class="px-4 py-2.5 text-right">${(r.g > 0 ? r.p / r.g * 100 : 0).toFixed(1)}%</td>
+      </tr>`).join('');
+      if (typeof Chart !== 'undefined') {
+        if (cmbChartInst) cmbChartInst.destroy();
+        cmbChartInst = new Chart(document.getElementById('cmb-chart'), {
+          type: 'bar',
+          data: { labels: ['Amazon', 'Flipkart', 'Meesho'], datasets: [{ label: 'Gross GMV / Order Value', data: [Math.round(a.g), Math.round(f.g), Math.round(m.g)], backgroundColor: '#334155', borderRadius: 6 }, { label: 'Net Payout / Settlement', data: [Math.round(a.p), Math.round(f.p), Math.round(m.p)], backgroundColor: '#10b981', borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => '₹' + (v / 100000).toFixed(1) + 'L' } } } }
+        });
+      }
+    }
+
+    // ==================== FILE UPLOADS ====================
+    document.getElementById('amz-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return; e.target.value = '';
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          if (!rows.length) return showToast('Empty file.');
+          const norm = rows.map(r => { const o = {}; for (const k of Object.keys(r)) o[k.replace(/^\uFEFF/, '').trim()] = r[k]; return o; });
+          const mMap = {}, oSets = {}, sMap = {}, pMap = { 'Prepaid / Electronic': { mode: 'Prepaid / Electronic', rows: 0, returns: 0, grossGmv: 0, netPayout: 0 }, 'Cash On Delivery (COD)': { mode: 'Cash On Delivery (COD)', rows: 0, returns: 0, grossGmv: 0, netPayout: 0 } };
+          for (const r of norm) {
+            const m = parseMonth(r['Ship Date'] || r['Order Date']), oid = String(r['Order Id'] || '').trim();
+            const qty = parseNum(r['Quantity']), ret = String(r['Return (Y/N)'] || '').toLowerCase() === 'yes' ? 1 : 0;
+            const def = String(r['Payment Status'] || '').toUpperCase() !== 'RELEASED';
+            const gmv = parseNum(r['Principal']) + parseNum(r['Product Tax']) + parseNum(r['Shipping']) + parseNum(r['Shipping Tax']) + parseNum(r['Gift Wrap']);
+            const retAmt = parseNum(r['Return Amount']), promo = parseNum(r['Promo Rebates']) + parseNum(r['Product Tax Discount']);
+            const es = parseNum(r['Amazon Easy Ship Charges']) + parseNum(r['Amazon Easy Ship Charges Refund']);
+            const fba = parseNum(r['Fulfilment by Amazon (FBA) Pick and Pack Fee']) + parseNum(r['FBA Weight Handling Fee']) + parseNum(r['FBA Fulfilment Fee Refund']);
+            const comm = parseNum(r['Commission']) + parseNum(r['Fixed Closing Fee']), tax = parseNum(r['TCS']) + parseNum(r['TDS (Section 194-O)']) + parseNum(r['Other']);
+            const pay = parseNum(r['Net Payout']);
+            if (!mMap[m]) { mMap[m] = { month: m, orders: 0, rows: 0, units: 0, returns: 0, grossGmv: 0, returnAmt: 0, promoNet: 0, easyShip: 0, fba: 0, comm: 0, taxOther: 0, netPayout: 0, deferred: 0 }; oSets[m] = new Set(); }
+            if (oid) oSets[m].add(oid);
+            mMap[m].rows++; mMap[m].units += qty; mMap[m].returns += ret; mMap[m].grossGmv += gmv; mMap[m].returnAmt += retAmt; mMap[m].promoNet += promo; mMap[m].easyShip += es; mMap[m].fba += fba; mMap[m].comm += comm; mMap[m].taxOther += tax; mMap[m].netPayout += pay; if (def) mMap[m].deferred += pay;
+            const pk = String(r['Account Type'] || '').toLowerCase().includes('cash on delivery') ? 'Cash On Delivery (COD)' : 'Prepaid / Electronic';
+            pMap[pk].rows++; pMap[pk].returns += ret; pMap[pk].grossGmv += gmv; pMap[pk].netPayout += pay;
+            const sku = String(r['SKU'] || 'UNKNOWN').trim();
+            if (!sMap[sku]) sMap[sku] = { sku, asin: String(r['ASIN'] || ''), title: String(r['ASIN Title'] || '').slice(0, 55), units: 0, rows: 0, returns: 0, grossGmv: 0, netPayout: 0 };
+            sMap[sku].units += qty; sMap[sku].rows++; sMap[sku].returns += ret; sMap[sku].grossGmv += gmv; sMap[sku].netPayout += pay;
+          }
+          const mArr = Object.values(mMap).sort((a, b) => a.month.localeCompare(b.month));
+          mArr.forEach(x => x.orders = oSets[x.month].size || x.rows);
+          AMZ.monthly = mArr; AMZ.payModes = Object.values(pMap); AMZ.skus = prepAmzSkus(Object.values(sMap));
+          AMZ.badge = `${f.name} (${fmtNum(norm.length)} Rows · ${AMZ.skus.length} SKUs)`;
+          renderAmz(); renderCombined(); showToast('Amazon Deep Analytics updated!');
+        } catch (err) { showToast('Amazon file parse error.'); }
+      };
+      reader.readAsArrayBuffer(f);
+    });
+
+    document.getElementById('fk-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return; e.target.value = '';
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const sn = wb.SheetNames.includes('Orders P&L') ? 'Orders P&L' : wb.SheetNames[0];
+          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+          if (aoa.length < 3) return showToast('Empty Flipkart sheet.');
+          const r1 = aoa[0] || [], r2 = aoa[1] || [];
+          const findC = cands => { for (const c of cands) { for (let i = 0; i < Math.max(r1.length, r2.length); i++) { if (String(r2[i] || '').trim().toLowerCase() === c || String(r1[i] || '').trim().toLowerCase() === c) return i; } } return -1; };
+          const idx = { dt: findC(['order date']), id: findC(['order id']), sku: findC(['sku name', 'sku']), ful: findC(['fulfillment type']), pm: findC(['mode of payment']), gu: findC(['gross units']), rto: findC(['rto (logistics return)', 'rto']), rvp: findC(['rvp (customer return)', 'rvp']), canc: findC(['cancelled units']), nu: findC(['net units']), iv: findC(['order item value']), acc: findC(['accounted net sales (seller price)']), exp: findC(['total expenses (inr)']), comm: findC(['commission fee']), coll: findC(['collection fee']), fixed: findC(['fixed fee']), pp: findC(['pick and pack fee']), rev: findC(['reverse shipping fee']), gst: findC(['taxes (gst)']), tcs: findC(['taxes (tcs)']), tds: findC(['taxes (tds)']), itc: findC(['input tax credits (inr)']), set: findC(['bank settlement [projected] (inr)']), setd: findC(['amount settled (inr)']), pend: findC(['amount pending (inr)']) };
+          const start = r2.some(c => String(c).toLowerCase().includes('rto')) ? 2 : 1;
+          const mMap = {}, oSets = {}, sMap = {}, fulMap = {}, eb = { comm: 0, coll: 0, fixed: 0, pickPack: 0, fwd: 0, rev: 0, tax: 0, itc: 0 }, pMap = { 'Postpaid (COD)': { mode: 'Postpaid (COD)', orders: 0, grossUnits: 0, rto: 0, rvp: 0, cancelled: 0, netUnits: 0, itemValue: 0, settlement: 0 }, 'Prepaid': { mode: 'Prepaid', orders: 0, grossUnits: 0, rto: 0, rvp: 0, cancelled: 0, netUnits: 0, itemValue: 0, settlement: 0 }, 'Part Payment': { mode: 'Part Payment', orders: 0, grossUnits: 0, rto: 0, rvp: 0, cancelled: 0, netUnits: 0, itemValue: 0, settlement: 0 } };
+          let cnt = 0;
+          for (let i = start; i < aoa.length; i++) {
+            const r = aoa[i]; if (!r || (!r[idx.dt] && !r[idx.id])) continue; cnt++;
+            const m = parseMonth(r[idx.dt]), oid = String(r[idx.id] || ''), sku = String(r[idx.sku] || 'UNKNOWN').trim(), ful = idx.ful >= 0 ? String(r[idx.ful] || 'OTHER') : 'OTHER';
+            const gu = parseNum(r[idx.gu]), rto = parseNum(r[idx.rto]), rvp = parseNum(r[idx.rvp]), canc = parseNum(r[idx.canc]), nu = parseNum(r[idx.nu]);
+            const iv = parseNum(r[idx.iv]), acc = parseNum(r[idx.acc]), exp = parseNum(r[idx.exp]), rev = idx.rev >= 0 ? parseNum(r[idx.rev]) : 0, set = parseNum(r[idx.set]), setd = idx.setd >= 0 ? parseNum(r[idx.setd]) : 0, pend = idx.pend >= 0 ? parseNum(r[idx.pend]) : 0;
+            eb.comm += idx.comm >= 0 ? parseNum(r[idx.comm]) : 0; eb.coll += idx.coll >= 0 ? parseNum(r[idx.coll]) : 0; eb.fixed += idx.fixed >= 0 ? parseNum(r[idx.fixed]) : 0; eb.pickPack += idx.pp >= 0 ? parseNum(r[idx.pp]) : 0; eb.rev += rev;
+            eb.tax += (idx.gst >= 0 ? parseNum(r[idx.gst]) : 0) + (idx.tcs >= 0 ? parseNum(r[idx.tcs]) : 0) + (idx.tds >= 0 ? parseNum(r[idx.tds]) : 0);
+            eb.itc += idx.itc >= 0 ? parseNum(r[idx.itc]) : 0;
+            if (!mMap[m]) { mMap[m] = { month: m, orders: 0, grossUnits: 0, rto: 0, rvp: 0, cancelled: 0, netUnits: 0, itemValue: 0, accountedSales: 0, totalExpenses: 0, revShipping: 0, settlement: 0, settled: 0, pending: 0 }; oSets[m] = new Set(); }
+            if (oid) oSets[m].add(oid);
+            mMap[m].grossUnits += gu; mMap[m].rto += rto; mMap[m].rvp += rvp; mMap[m].cancelled += canc; mMap[m].netUnits += nu; mMap[m].itemValue += iv; mMap[m].accountedSales += acc; mMap[m].totalExpenses += exp; mMap[m].revShipping += rev; mMap[m].settlement += set; mMap[m].settled += setd; mMap[m].pending += pend;
+            if (!fulMap[ful]) fulMap[ful] = { type: ful, orders: 0, itemValue: 0, settlement: 0, netUnits: 0 };
+            fulMap[ful].orders++; fulMap[ful].itemValue += iv; fulMap[ful].settlement += set; fulMap[ful].netUnits += nu;
+            const pmR = String(r[idx.pm] || '').toLowerCase(), pk = pmR.includes('postpaid') || pmR.includes('cod') ? 'Postpaid (COD)' : pmR.includes('part') ? 'Part Payment' : 'Prepaid';
+            pMap[pk].orders++; pMap[pk].grossUnits += gu; pMap[pk].rto += rto; pMap[pk].rvp += rvp; pMap[pk].cancelled += canc; pMap[pk].netUnits += nu; pMap[pk].itemValue += iv; pMap[pk].settlement += set;
+            if (!sMap[sku]) sMap[sku] = { sku, grossUnits: 0, rto: 0, rvp: 0, cancelled: 0, netUnits: 0, itemValue: 0, settlement: 0 };
+            sMap[sku].grossUnits += gu; sMap[sku].rto += rto; sMap[sku].rvp += rvp; sMap[sku].cancelled += canc; sMap[sku].netUnits += nu; sMap[sku].itemValue += iv; sMap[sku].settlement += set;
+          }
+          const mArr = Object.values(mMap).sort((a, b) => a.month.localeCompare(b.month));
+          mArr.forEach(x => x.orders = oSets[x.month].size || x.grossUnits);
+          FK.monthly = mArr; FK.expBreak = eb; FK.fulfill = Object.values(fulMap); FK.payModes = Object.values(pMap).filter(x => x.orders > 0); FK.skus = prepFkSkus(Object.values(sMap));
+          FK.badge = `${f.name} (${fmtNum(cnt)} Rows · ${FK.skus.length} SKUs)`;
+          renderFk(); renderCombined(); showToast('Flipkart Deep Analytics updated!');
+        } catch (err) { showToast('Flipkart file parse error.'); }
+      };
+      reader.readAsArrayBuffer(f);
+    });
+
+    document.getElementById('msh-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return; e.target.value = '';
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          if (!rows.length) return showToast('Empty Meesho file.');
+          const norm = rows.map(r => { const o = {}; for (const k of Object.keys(r)) o[k.replace(/^\uFEFF/, '').trim()] = r[k]; return o; });
+          const mMap = {}, sMap = {}, oList = [], bMap = { '< ₹150': { band: '< ₹150', orders: 0, delivered: 0, val: 0, payout: 0 }, '₹150–₹300': { band: '₹150–₹300', orders: 0, delivered: 0, val: 0, payout: 0 }, '> ₹300': { band: '> ₹300', orders: 0, delivered: 0, val: 0, payout: 0 } };
+          for (const r of norm) {
+            const subOrderId = String(r['Sub orderId'] || '').trim(), orderDate = String(r['Order Date'] || '').slice(0, 10), m = parseMonth(r['Order Date']);
+            const sku = String(r['SKU ID'] || 'UNKNOWN').trim(), qty = parseNum(r['Quantity']) || 1, orderValue = parseNum(r['Price']) * qty;
+            const status = String(r['Order Status'] || 'Unknown').trim(), st = status.toLowerCase(), pay = parseNum(r['Payout Value']), ps = String(r['Payout Status'] || 'NA');
+            oList.push({ subOrderId, orderDate, sku, qty, orderValue, status, payoutValue: pay, payoutStatus: ps });
+            const bk = orderValue < 150 ? '< ₹150' : orderValue <= 300 ? '₹150–₹300' : '> ₹300';
+            bMap[bk].orders++; bMap[bk].val += orderValue; bMap[bk].payout += pay; if (st === 'delivered') bMap[bk].delivered++;
+            if (!mMap[m]) mMap[m] = { month: m, orders: 0, delivered: 0, rto: 0, returned: 0, cancelled: 0, orderValue: 0, deliveredValue: 0, rtoValue: 0, cancValue: 0, retValue: 0, returnPenalty: 0, payoutValue: 0 };
+            mMap[m].orders++; mMap[m].orderValue += orderValue; mMap[m].payoutValue += pay;
+            if (st === 'delivered') { mMap[m].delivered++; mMap[m].deliveredValue += orderValue; }
+            else if (st === 'rto') { mMap[m].rto++; mMap[m].rtoValue += orderValue; }
+            else if (st.includes('return')) { mMap[m].returned++; mMap[m].retValue += orderValue; mMap[m].returnPenalty += pay; }
+            else if (st.includes('cancel')) { mMap[m].cancelled++; mMap[m].cancValue += orderValue; }
+            if (!sMap[sku]) sMap[sku] = { sku, orders: 0, delivered: 0, rto: 0, returned: 0, cancelled: 0, orderValue: 0, payoutValue: 0 };
+            sMap[sku].orders++; sMap[sku].orderValue += orderValue; sMap[sku].payoutValue += pay;
+            if (st === 'delivered') sMap[sku].delivered++; else if (st === 'rto') sMap[sku].rto++; else if (st.includes('return')) sMap[sku].returned++; else if (st.includes('cancel')) sMap[sku].cancelled++;
+          }
+          MSH.monthly = Object.values(mMap).sort((a, b) => a.month.localeCompare(b.month));
+          MSH.bands = Object.values(bMap); MSH.skus = prepMshSkus(Object.values(sMap)); MSH.orders = oList; MSH.page = 1;
+          MSH.badge = `${f.name} (${fmtNum(norm.length)} Sub-orders · ${MSH.skus.length} SKUs)`;
+          renderMsh(); renderCombined(); showToast('Meesho Deep Analytics updated!');
+        } catch (err) { showToast('Meesho file parse error.'); }
+      };
+      reader.readAsArrayBuffer(f);
+    });
+
+    // ==================== EXPORTS & RESETS ====================
+    document.getElementById('amz-export').addEventListener('click', () => {
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(AMZ.monthly), 'Monthly Summary');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(AMZ.skus), 'SKU Profit');
+      XLSX.writeFile(wb, 'Amazon_Deep_Report.xlsx');
+    });
+    document.getElementById('fk-export').addEventListener('click', () => {
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(FK.monthly), 'Monthly Summary');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(FK.skus), 'SKU Profit');
+      XLSX.writeFile(wb, 'Flipkart_Deep_Report.xlsx');
+    });
+    document.getElementById('msh-export').addEventListener('click', () => {
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(MSH.monthly), 'Monthly Summary');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(MSH.skus), 'SKU Profit');
+      XLSX.writeFile(wb, 'Meesho_Deep_Report.xlsx');
+    });
+    document.getElementById('cmb-exportAll').addEventListener('click', () => {
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(AMZ.monthly), 'Amazon Monthly');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(AMZ.skus), 'Amazon SKUs');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(FK.monthly), 'Flipkart Monthly');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(FK.skus), 'Flipkart SKUs');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(MSH.monthly), 'Meesho Monthly');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(MSH.skus), 'Meesho SKUs');
+      XLSX.writeFile(wb, 'All_3_Marketplaces_Master_Report.xlsx');
+      showToast('Master Excel (6 tabs) download ho rahi hai!');
+    });
+
+    document.getElementById('amz-reset').addEventListener('click', () => { AMZ.badge = AMZ_SAMPLE.badge; AMZ.monthly = JSON.parse(JSON.stringify(AMZ_SAMPLE.monthly)); AMZ.payModes = JSON.parse(JSON.stringify(AMZ_SAMPLE.payModes)); AMZ.skus = prepAmzSkus(AMZ_SAMPLE.skus); renderAmz(); renderCombined(); });
+    document.getElementById('fk-reset').addEventListener('click', () => { FK.badge = FK_SAMPLE.badge; FK.monthly = JSON.parse(JSON.stringify(FK_SAMPLE.monthly)); FK.expBreak = { ...FK_SAMPLE.expBreak }; FK.fulfill = JSON.parse(JSON.stringify(FK_SAMPLE.fulfill)); FK.payModes = JSON.parse(JSON.stringify(FK_SAMPLE.payModes)); FK.skus = prepFkSkus(FK_SAMPLE.skus); renderFk(); renderCombined(); });
+    document.getElementById('msh-reset').addEventListener('click', () => { MSH.badge = MSH_SAMPLE.badge; MSH.monthly = JSON.parse(JSON.stringify(MSH_SAMPLE.monthly)); MSH.bands = JSON.parse(JSON.stringify(MSH_SAMPLE.bands)); MSH.skus = prepMshSkus(MSH_SAMPLE.skus); MSH.orders = JSON.parse(JSON.stringify(MSH_SAMPLE.orders)); renderMsh(); renderCombined(); });
+
+    // ==================== TABS & INPUTS ====================
+    document.querySelectorAll('.mp-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mp = btn.getAttribute('data-mp');
+        document.querySelectorAll('.mp-tab').forEach(b => {
+          b.className = (b.getAttribute('data-mp') === mp) ? 'mp-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 transition' : 'mp-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition';
+        });
+        document.querySelectorAll('.mp-panel').forEach(p => p.classList.toggle('hidden', p.id !== `mp-${mp}`));
+        if (mp === 'combined') renderCombined();
+      });
+    });
+
+    function bindSubTabs(btnSel, panelSel, activeCls) {
+      document.querySelectorAll(btnSel).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sub = btn.getAttribute('data-sub');
+          document.querySelectorAll(btnSel).forEach(b => {
+            b.className = (b.getAttribute('data-sub') === sub) ? `${btnSel.slice(1)} px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${activeCls}` : `${btnSel.slice(1)} px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200`;
+          });
+          document.querySelectorAll(panelSel).forEach(p => p.classList.toggle('hidden', p.id !== sub));
+        });
+      });
+    }
+    bindSubTabs('.amz-sub-btn', '.amz-sub-panel', 'bg-slate-900 text-white');
+    bindSubTabs('.fk-sub-btn', '.fk-sub-panel', 'bg-blue-900 text-white');
+    bindSubTabs('.msh-sub-btn', '.msh-sub-panel', 'bg-fuchsia-950 text-white');
+
+    document.getElementById('amz-search').addEventListener('input', renderAmzSkus);
+    document.getElementById('amz-actionFilter').addEventListener('change', renderAmzSkus);
+    document.getElementById('fk-search').addEventListener('input', renderFkSkus);
+    document.getElementById('fk-actionFilter').addEventListener('change', renderFkSkus);
+    document.getElementById('msh-search').addEventListener('input', renderMshSkus);
+    document.getElementById('msh-actionFilter').addEventListener('change', renderMshSkus);
+    document.getElementById('msh-ordSearch').addEventListener('input', () => { MSH.page = 1; renderMshOrders(); });
+    document.getElementById('msh-ordStatus').addEventListener('change', () => { MSH.page = 1; renderMshOrders(); });
+    document.getElementById('msh-prevOrd').addEventListener('click', () => { if (MSH.page > 1) { MSH.page--; renderMshOrders(); } });
+    document.getElementById('msh-nextOrd').addEventListener('click', () => { MSH.page++; renderMshOrders(); });
+
+    document.getElementById('amz-clearCost').addEventListener('click', () => { AMZ.costs = {}; try { localStorage.removeItem('amz_sku_costs_v1'); } catch (e) {} renderAmzSkus(); });
+    document.getElementById('fk-clearCost').addEventListener('click', () => { FK.costs = {}; try { localStorage.removeItem('fk_sku_costs_v1'); } catch (e) {} renderFkSkus(); });
+    document.getElementById('msh-clearCost').addEventListener('click', () => { MSH.costs = {}; try { localStorage.removeItem('meesho_sku_costs_v1'); } catch (e) {} renderMshSkus(); });
+
+    document.addEventListener('input', e => {
+      if (!e.target.classList.contains('cost-inp')) return;
+      const mp = e.target.getAttribute('data-mp'), sku = e.target.getAttribute('data-sku'), f = e.target.getAttribute('data-f'), val = parseFloat(e.target.value) || 0;
+      const store = mp === 'amz' ? AMZ : mp === 'fk' ? FK : MSH;
+      const lsKey = mp === 'amz' ? 'amz_sku_costs_v1' : mp === 'fk' ? 'fk_sku_costs_v1' : 'meesho_sku_costs_v1';
+      if (!store.costs[sku]) store.costs[sku] = { cogs: 0, pkg: 0 };
+      store.costs[sku][f] = val;
+      try { localStorage.setItem(lsKey, JSON.stringify(store.costs)); } catch (err) {}
+      const row = e.target.closest('tr'), obj = store.skus.find(x => x.sku === sku);
+      if (obj && row) {
+        const c = store.costs[sku], base = mp === 'amz' ? obj.avgPay : mp === 'fk' ? obj.settlePerNet : obj.payPerDeliv;
+        const qty = mp === 'amz' ? obj.units : mp === 'fk' ? obj.netUnits : obj.delivered;
+        const nu = base - (c.cogs || 0) - (c.pkg || 0), tot = nu * qty;
+        const cells = row.querySelectorAll('td'), cls = tot >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        const nuIdx = mp === 'amz' ? 8 : 9, totIdx = mp === 'amz' ? 9 : 10;
+        cells[nuIdx].textContent = fmtINR(nu, 2); cells[nuIdx].className = `px-3 py-2 text-right font-semibold ${cls}`;
+        cells[totIdx].textContent = fmtINR(tot); cells[totIdx].className = `px-3 py-2 text-right font-bold ${cls}`;
+      }
+      const totProf = store.skus.reduce((acc, s) => {
+        const c = store.costs[s.sku] || { cogs: 0, pkg: 0 };
+        const base = mp === 'amz' ? s.avgPay : mp === 'fk' ? s.settlePerNet : s.payPerDeliv;
+        const qty = mp === 'amz' ? s.units : mp === 'fk' ? s.netUnits : s.delivered;
+        return acc + (base - (c.cogs || 0) - (c.pkg || 0)) * qty;
+      }, 0);
+      document.getElementById(`${mp}-totProfit`).textContent = fmtINR(totProf);
+    });
+
+    window.addEventListener('load', () => {
+      AMZ.skus = prepAmzSkus(AMZ_SAMPLE.skus);
+      FK.skus = prepFkSkus(FK_SAMPLE.skus);
+      MSH.skus = prepMshSkus(MSH_SAMPLE.skus);
+      renderAmz(); renderFk(); renderMsh(); renderCombined();
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
